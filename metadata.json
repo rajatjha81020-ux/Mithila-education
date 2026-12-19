@@ -1,0 +1,6 @@
+{
+  "name": "Mithilanetwork",
+  "description": "Mithila और Bihar के विद्यार्थियों के लिए शिक्षा, प्रवेश, परीक्षा, परिणाम, छात्रवृत्ति, RTI और Drag & Drop CMS पोर्टल।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,216 @@
+{
+  "entities": {
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Global site configuration, header text, hero copy, footer text, and section order for Mithilanetwork.",
+      "type": "object",
+      "properties": {
+        "topLeftText": { "type": "string", "maxLength": 140 },
+        "topRightText": { "type": "string", "maxLength": 140 },
+        "brandTitle": { "type": "string", "maxLength": 80 },
+        "brandSubtitle": { "type": "string", "maxLength": 100 },
+        "heroEyebrow": { "type": "string", "maxLength": 120 },
+        "heroTitleLine1": { "type": "string", "maxLength": 160 },
+        "heroTitleHighlight": { "type": "string", "maxLength": 80 },
+        "heroSubtitle": { "type": "string", "maxLength": 400 },
+        "heroSearchPlaceholder": { "type": "string", "maxLength": 140 },
+        "dashboardTitle": { "type": "string", "maxLength": 100 },
+        "dashboardSubtitle": { "type": "string", "maxLength": 200 },
+        "disclaimerText": { "type": "string", "maxLength": 600 },
+        "footerAbout": { "type": "string", "maxLength": 400 },
+        "footerCopy": { "type": "string", "maxLength": 400 },
+        "contactEmail": { "type": "string", "maxLength": 120 },
+        "contactTelegram": { "type": "string", "maxLength": 200 },
+        "homeSectionOrder": { "type": "array", "description": "Ordered list of homepage section IDs" },
+        "seeded": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": [
+        "brandTitle",
+        "heroTitleLine1",
+        "homeSectionOrder",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "PlatformItem": {
+      "title": "PlatformItem",
+      "description": "Quick explore platform tile shown on the Home page.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "maxLength": 10 },
+        "title": { "type": "string", "maxLength": 80 },
+        "subtitle": { "type": "string", "maxLength": 120 },
+        "targetRoute": { "type": "string", "maxLength": 240 },
+        "order": { "type": "integer" },
+        "visible": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["code", "title", "targetRoute", "order", "visible", "updatedAt", "updatedBy"]
+    },
+    "NoticeItem": {
+      "title": "NoticeItem",
+      "description": "Academic update, notice, exam alert, or news detail entry.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 240 },
+        "category": { "type": "string", "maxLength": 60 },
+        "tagType": { "type": "string", "enum": ["normal", "urgent", "new"] },
+        "tagLabel": { "type": "string", "maxLength": 30 },
+        "issuingAuthority": { "type": "string", "maxLength": 160 },
+        "summary": { "type": "string", "maxLength": 1200 },
+        "importantDates": { "type": "string", "maxLength": 400 },
+        "affectedGroups": { "type": "string", "maxLength": 300 },
+        "officialUrl": { "type": "string", "maxLength": 300 },
+        "publishedDate": { "type": "string", "maxLength": 40 },
+        "order": { "type": "integer" },
+        "pinned": { "type": "boolean" },
+        "visible": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["title", "category", "tagType", "tagLabel", "order", "visible", "updatedAt", "updatedBy"]
+    },
+    "PortalPage": {
+      "title": "PortalPage",
+      "description": "Metadata for each section page in Mithilanetwork.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "maxLength": 64, "pattern": "^[a-z0-9-]+$" },
+        "title": { "type": "string", "maxLength": 140 },
+        "subtitle": { "type": "string", "maxLength": 300 },
+        "navGroup": { "type": "string", "enum": ["primary", "services", "university", "info"] },
+        "showInHeader": { "type": "boolean" },
+        "order": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["slug", "title", "navGroup", "showInHeader", "order", "updatedAt", "updatedBy"]
+    },
+    "PageCard": {
+      "title": "PageCard",
+      "description": "Information card displayed on a specific portal page, supporting drag-and-drop reordering.",
+      "type": "object",
+      "properties": {
+        "pageSlug": { "type": "string", "maxLength": 64, "pattern": "^[a-z0-9-]+$" },
+        "title": { "type": "string", "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 500 },
+        "linkLabel": { "type": "string", "maxLength": 80 },
+        "targetRoute": { "type": "string", "maxLength": 300 },
+        "metaText": { "type": "string", "maxLength": 80 },
+        "articleId": { "type": "string", "maxLength": 128 },
+        "order": { "type": "integer" },
+        "visible": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["pageSlug", "title", "description", "order", "visible", "updatedAt", "updatedBy"]
+    },
+    "PageArticle": {
+      "title": "PageArticle",
+      "description": "Full rich article, process guide, or content section displayed inside a portal page or opened via a card.",
+      "type": "object",
+      "properties": {
+        "pageSlug": { "type": "string", "maxLength": 64, "pattern": "^[a-z0-9-]+$" },
+        "title": { "type": "string", "maxLength": 200 },
+        "subtitle": { "type": "string", "maxLength": 300 },
+        "category": { "type": "string", "maxLength": 60 },
+        "body": { "type": "string", "maxLength": 15000 },
+        "coverNote": { "type": "string", "maxLength": 240 },
+        "officialUrl": { "type": "string", "maxLength": 300 },
+        "officialLabel": { "type": "string", "maxLength": 80 },
+        "authorName": { "type": "string", "maxLength": 100 },
+        "publishedDate": { "type": "string", "maxLength": 40 },
+        "displayMode": { "type": "string", "enum": ["inline", "card"] },
+        "order": { "type": "integer" },
+        "visible": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["pageSlug", "title", "body", "displayMode", "order", "visible", "updatedAt", "updatedBy"]
+    },
+    "Submission": {
+      "title": "Submission",
+      "description": "Student feedback or contact inquiry submitted through the portal.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "senderName": { "type": "string", "maxLength": 100 },
+        "type": { "type": "string", "enum": ["contact", "feedback"] },
+        "category": { "type": "string", "maxLength": 60 },
+        "subject": { "type": "string", "maxLength": 180 },
+        "message": { "type": "string", "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["open", "resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "senderName", "type", "category", "subject", "message", "status", "createdAt", "updatedAt"]
+    },
+    "StudentProfile": {
+      "title": "StudentProfile",
+      "description": "Private student preferences and saved notice bookmarks.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "maxLength": 100 },
+        "university": { "type": "string", "maxLength": 140 },
+        "courseLevel": { "type": "string", "enum": ["UG", "PG", "PhD", "Board", "NET"] },
+        "savedNoticeIds": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "courseLevel", "savedNoticeIds", "updatedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized portal administrator record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 140 },
+        "addedAt": { "type": "string", "format": "date-time" },
+        "addedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["uid", "email", "addedAt", "addedBy"]
+    }
+  },
+  "firestore": {
+    "/siteConfig/{configId}": {
+      "schema": { "$ref": "#/entities/SiteConfig" },
+      "description": "Global site configuration document (main)."
+    },
+    "/platforms/{platformId}": {
+      "schema": { "$ref": "#/entities/PlatformItem" },
+      "description": "Home page platform quick-access tiles."
+    },
+    "/notices/{noticeId}": {
+      "schema": { "$ref": "#/entities/NoticeItem" },
+      "description": "Notices, updates, and news announcements."
+    },
+    "/portalPages/{pageId}": {
+      "schema": { "$ref": "#/entities/PortalPage" },
+      "description": "Portal pages directory and navigation metadata."
+    },
+    "/pageCards/{cardId}": {
+      "schema": { "$ref": "#/entities/PageCard" },
+      "description": "Cards displayed inside each portal page."
+    },
+    "/pageArticles/{articleId}": {
+      "schema": { "$ref": "#/entities/PageArticle" },
+      "description": "Full articles, guides, and step-by-step content sections inside any portal page."
+    },
+    "/submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/Submission" },
+      "description": "Feedback and contact messages submitted by verified users."
+    },
+    "/studentProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/StudentProfile" },
+      "description": "Per-user private student dashboard settings and bookmarks."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin RBAC registry."
+    }
+  }
+}
