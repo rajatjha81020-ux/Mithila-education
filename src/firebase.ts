@@ -4,6 +4,11 @@ import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
 import firebaseConfig from '../firebase-applet-config.json';
 
 export const BOOTSTRAPPED_ADMIN_EMAIL = 'rajatjha81020@gmail.com';
+export const BOOTSTRAPPED_CO_ADMIN_EMAIL = 'rajatbhardwaj092@gmail.com';
+export const AUTHORIZED_ADMIN_EMAILS = [
+  BOOTSTRAPPED_ADMIN_EMAIL,
+  BOOTSTRAPPED_CO_ADMIN_EMAIL,
+];
 
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);

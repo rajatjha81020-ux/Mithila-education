@@ -9,6 +9,7 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { usePortal } from '../context/PortalContext';
+import { AuthErrorBox } from './AuthErrorBox';
 import { CourseLevelType, NoticeItem } from '../types/portal';
 
 interface ContactFeedbackStudentViewProps {
@@ -31,6 +32,7 @@ export function ContactFeedbackStudentView({
     submissions,
     pageCards,
     signInWithGoogle,
+    signInWithGoogleRedirect,
     logout,
     submitInquiry,
     saveStudentProfile,
@@ -208,6 +210,14 @@ export function ContactFeedbackStudentView({
                   >
                     Google से Sign In करें
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => void signInWithGoogleRedirect()}
+                    className="block mx-auto mt-2 text-[11px] font-bold text-[#26306B] underline cursor-pointer"
+                  >
+                    Popup ब्लॉक हो तो Redirect से Login करें
+                  </button>
+                  <AuthErrorBox className="mt-4" />
                 </div>
               ) : (
                 <form onSubmit={(e) => void handleInquirySubmit(e)} className="space-y-3">
@@ -341,6 +351,14 @@ export function ContactFeedbackStudentView({
               >
                 Google से Sign In करें
               </button>
+              <button
+                type="button"
+                onClick={() => void signInWithGoogleRedirect()}
+                className="w-full mt-2.5 py-2.5 rounded-xl border border-[#E8DABB] bg-[#FBF6EC] hover:bg-[#FCEFD2] text-[#26306B] text-xs font-bold cursor-pointer transition"
+              >
+                Popup ब्लॉक हो तो Redirect से Login करें
+              </button>
+              <AuthErrorBox className="mt-4" />
             </div>
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">

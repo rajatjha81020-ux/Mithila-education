@@ -1,8 +1,10 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import {
   User,
+  getRedirectResult,
   onAuthStateChanged,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
 } from 'firebase/auth';
 import {
@@ -18,7 +20,7 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 import {
-  BOOTSTRAPPED_ADMIN_EMAIL,
+  AUTHORIZED_ADMIN_EMAILS,
   OperationType,
   auth,
   db,
@@ -54,6 +56,7 @@ import {
 interface PortalContextValue {
   user: User | null;
   authReady: boolean;
+  authError: { code: string; message: string; hostname: string } | null;
   isAdmin: boolean;
   isCloudSeeded: boolean;
   missingDefaultsCount: number;
@@ -70,7 +73,9 @@ interface PortalContextValue {
   toasts: ToastMessage[];
   showToast: (text: string, tone?: ToastMessage['tone']) => void;
   dismissToast: (id: string) => void;
+  clearAuthError: () => void;
   signInWithGoogle: () => Promise<void>;
+  signInWithGoogleRedirect: () => Promise<void>;
   logout: () => Promise<void>;
   refreshPortalData: () => Promise<void>;
   seedDefaultsToFirestore: () => Promise<void>;
@@ -125,6 +130,11 @@ function sortByOrder<T extends { order?: number }>(arr: T[]): T[] {
 export function PortalProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
+  const [authError, setAuthError] = useState<{
+    code: string;
+    message: string;
+    hostname: string;
+  } | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [isCloudSeeded, setIsCloudSeeded] = useState(false);
   const [loadingData, setLoadingData] = useState(true);
@@ -319,9 +329,59 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const formatAuthError = useCallback((error: unknown) => {
+    const code =
+      typeof error === 'object' && error !== null && 'code' in error
+        ? String((error as { code: unknown }).code)
+        : 'auth/unknown';
+    const hostname = typeof window !== 'undefined' ? window.location.hostname : '';
+    let message =
+      error instanceof Error ? error.message : 'लॉगिन रद्द या विफल हुआ।';
+
+    switch (code) {
+      case 'auth/unauthorized-domain':
+        message = `यह डोमेन (${hostname}) अभी Firebase Authentication में Authorized नहीं है। इसे Firebase Console के Authorized domains में जोड़ें।`;
+        break;
+      case 'auth/popup-blocked':
+        message =
+          'ब्राउज़र ने लॉगिन Popup को ब्लॉक कर दिया है। नीचे दिए "Redirect Login" बटन से कोशिश करें।';
+        break;
+      case 'auth/popup-closed-by-user':
+      case 'auth/cancelled-popup-request':
+        message = 'लॉगिन विंडो बंद हो गई थी। कृपया दोबारा कोशिश करें।';
+        break;
+      case 'auth/network-request-failed':
+        message = 'इंटरनेट कनेक्शन की जाँच करें और दोबारा प्रयास करें।';
+        break;
+      case 'auth/operation-not-allowed':
+        message =
+          'Firebase Console → Authentication → Sign-in method में Google Sign-In सक्षम करें।';
+        break;
+      default:
+        break;
+    }
+
+    return { code, message, hostname };
+  }, []);
+
+  const clearAuthError = useCallback(() => setAuthError(null), []);
+
   useEffect(() => {
     void testConnection();
     void loadPublicData();
+
+    getRedirectResult(auth)
+      .then((res) => {
+        if (res?.user) {
+          setAuthError(null);
+          showToast('Google लॉगिन सफल रहा।', 'success');
+        }
+      })
+      .catch((error) => {
+        const formatted = formatAuthError(error);
+        setAuthError(formatted);
+        showToast(formatted.message, 'error');
+      });
 
     const unsub = onAuthStateChanged(auth, async (nextUser) => {
       setUser(nextUser);
@@ -334,9 +394,11 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
         return;
       }
 
+      setAuthError(null);
       let adminFlag = false;
       if (nextUser.emailVerified) {
-        if (nextUser.email === BOOTSTRAPPED_ADMIN_EMAIL) {
+        const normalizedEmail = (nextUser.email || '').toLowerCase();
+        if (AUTHORIZED_ADMIN_EMAILS.includes(normalizedEmail)) {
           adminFlag = true;
         } else {
           try {
@@ -354,20 +416,34 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
     });
 
     return () => unsub();
-  }, [loadPublicData, loadUserPrivateData]);
+  }, [formatAuthError, loadPublicData, loadUserPrivateData, showToast]);
 
   const signInWithGoogle = useCallback(async () => {
+    setAuthError(null);
     try {
       await signInWithPopup(auth, googleProvider);
       showToast('Google लॉगिन सफल रहा।', 'success');
     } catch (error) {
-      const msg = error instanceof Error ? error.message : 'लॉगिन रद्द या विफल हुआ।';
-      showToast(msg, 'error');
+      const formatted = formatAuthError(error);
+      setAuthError(formatted);
+      showToast(formatted.message, 'error');
     }
-  }, [showToast]);
+  }, [formatAuthError, showToast]);
+
+  const signInWithGoogleRedirect = useCallback(async () => {
+    setAuthError(null);
+    try {
+      await signInWithRedirect(auth, googleProvider);
+    } catch (error) {
+      const formatted = formatAuthError(error);
+      setAuthError(formatted);
+      showToast(formatted.message, 'error');
+    }
+  }, [formatAuthError, showToast]);
 
   const logout = useCallback(async () => {
     await signOut(auth);
+    setAuthError(null);
     showToast('लॉगआउट हो गया।', 'info');
   }, [showToast]);
 
@@ -1354,6 +1430,7 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
       value={{
         user,
         authReady,
+        authError,
         isAdmin,
         isCloudSeeded,
         missingDefaultsCount,
@@ -1370,7 +1447,9 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
         toasts,
         showToast,
         dismissToast,
+        clearAuthError,
         signInWithGoogle,
+        signInWithGoogleRedirect,
         logout,
         refreshPortalData: loadPublicData,
         seedDefaultsToFirestore,

@@ -24,9 +24,10 @@ import {
   Trash2,
   UserPlus,
 } from 'lucide-react';
-import { BOOTSTRAPPED_ADMIN_EMAIL } from '../firebase';
+import { BOOTSTRAPPED_ADMIN_EMAIL, BOOTSTRAPPED_CO_ADMIN_EMAIL } from '../firebase';
 import { usePortal } from '../context/PortalContext';
 import { ArticleEditorModal } from './ArticleEditorModal';
+import { AuthErrorBox } from './AuthErrorBox';
 import {
   HomeSectionKey,
   NavGroupType,
@@ -92,6 +93,7 @@ export function AdminPanel({
     submissions,
     adminUsers,
     signInWithGoogle,
+    signInWithGoogleRedirect,
     logout,
     seedDefaultsToFirestore,
     mergeMissingDefaultsToFirestore,
@@ -235,6 +237,14 @@ export function AdminPanel({
           >
             Admin Google Sign In करें
           </button>
+          <button
+            type="button"
+            onClick={() => void signInWithGoogleRedirect()}
+            className="w-full mt-2.5 py-2.5 rounded-xl border border-[#E8DABB] bg-[#FBF6EC] hover:bg-[#FCEFD2] text-[#26306B] text-xs font-bold cursor-pointer transition"
+          >
+            Popup ब्लॉक हो तो Redirect से Login करें
+          </button>
+          <AuthErrorBox className="mt-4" />
         </div>
       </div>
     );
@@ -253,7 +263,7 @@ export function AdminPanel({
           <p className="text-xs text-[#6B6478] mt-2">
             आप वर्तमान में <strong>{user.email}</strong> (UID:{' '}
             <code className="bg-[#FBF6EC] px-1.5 py-0.5 rounded">{user.uid}</code>) से लॉगिन हैं।
-            CMS संपादन केवल अधिकृत एडमिन ({BOOTSTRAPPED_ADMIN_EMAIL} या जोड़े गए एडमिन) के लिए उपलब्ध है।
+            CMS संपादन केवल अधिकृत एडमिन ({BOOTSTRAPPED_ADMIN_EMAIL}, {BOOTSTRAPPED_CO_ADMIN_EMAIL} या जोड़े गए एडमिन) के लिए उपलब्ध है।
           </p>
           <div className="flex flex-wrap gap-2 justify-center mt-5">
             <button
@@ -1975,11 +1985,19 @@ export function AdminPanel({
                   <UserPlus className="w-4 h-4 text-[#B8322A]" />
                   <span>Admin Access Management</span>
                 </h2>
-                <div className="p-3 rounded-xl bg-[#FBF6EC] border border-[#E8DABB] text-xs mb-4">
-                  <p className="font-extrabold text-[#26306B]">
-                    Primary Owner (Bootstrapped)
-                  </p>
-                  <p className="text-[#6B6478]">{BOOTSTRAPPED_ADMIN_EMAIL}</p>
+                <div className="space-y-2.5 mb-4">
+                  <div className="p-3 rounded-xl bg-[#FBF6EC] border border-[#E8DABB] text-xs">
+                    <p className="font-extrabold text-[#26306B]">
+                      Primary Owner (Bootstrapped)
+                    </p>
+                    <p className="text-[#6B6478]">{BOOTSTRAPPED_ADMIN_EMAIL}</p>
+                  </div>
+                  <div className="p-3 rounded-xl bg-[#FBF6EC] border border-[#E8DABB] text-xs">
+                    <p className="font-extrabold text-[#26306B]">
+                      Co-Admin (Google Sign-In)
+                    </p>
+                    <p className="text-[#6B6478]">{BOOTSTRAPPED_CO_ADMIN_EMAIL}</p>
+                  </div>
                 </div>
 
                 <form
