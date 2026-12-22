@@ -31,7 +31,8 @@ service cloud.firestore {
       return isVerifiedUser() && (
         request.auth.token.email in [
           'rajatjha81020@gmail.com',
-          'rajatbhardwaj092@gmail.com'
+          'rajatbhardwaj092@gmail.com',
+          'ytakshaydbg@gmail.com'
         ] ||
         exists(/databases/$(database)/documents/admins/$(request.auth.uid))
       );

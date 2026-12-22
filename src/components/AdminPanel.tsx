@@ -24,7 +24,7 @@ import {
   Trash2,
   UserPlus,
 } from 'lucide-react';
-import { BOOTSTRAPPED_ADMIN_EMAIL, BOOTSTRAPPED_CO_ADMIN_EMAIL } from '../firebase';
+import { BOOTSTRAPPED_ADMIN_EMAIL, BOOTSTRAPPED_CO_ADMIN_EMAILS } from '../firebase';
 import { usePortal } from '../context/PortalContext';
 import { ArticleEditorModal } from './ArticleEditorModal';
 import { AuthErrorBox } from './AuthErrorBox';
@@ -263,7 +263,7 @@ export function AdminPanel({
           <p className="text-xs text-[#6B6478] mt-2">
             आप वर्तमान में <strong>{user.email}</strong> (UID:{' '}
             <code className="bg-[#FBF6EC] px-1.5 py-0.5 rounded">{user.uid}</code>) से लॉगिन हैं।
-            CMS संपादन केवल अधिकृत एडमिन ({BOOTSTRAPPED_ADMIN_EMAIL}, {BOOTSTRAPPED_CO_ADMIN_EMAIL} या जोड़े गए एडमिन) के लिए उपलब्ध है।
+            CMS संपादन केवल अधिकृत एडमिन ({BOOTSTRAPPED_ADMIN_EMAIL}, {BOOTSTRAPPED_CO_ADMIN_EMAILS.join(', ')} या जोड़े गए एडमिन) के लिए उपलब्ध है।
           </p>
           <div className="flex flex-wrap gap-2 justify-center mt-5">
             <button
@@ -1992,12 +1992,17 @@ export function AdminPanel({
                     </p>
                     <p className="text-[#6B6478]">{BOOTSTRAPPED_ADMIN_EMAIL}</p>
                   </div>
-                  <div className="p-3 rounded-xl bg-[#FBF6EC] border border-[#E8DABB] text-xs">
-                    <p className="font-extrabold text-[#26306B]">
-                      Co-Admin (Google Sign-In)
-                    </p>
-                    <p className="text-[#6B6478]">{BOOTSTRAPPED_CO_ADMIN_EMAIL}</p>
-                  </div>
+                  {BOOTSTRAPPED_CO_ADMIN_EMAILS.map((email) => (
+                    <div
+                      key={email}
+                      className="p-3 rounded-xl bg-[#FBF6EC] border border-[#E8DABB] text-xs"
+                    >
+                      <p className="font-extrabold text-[#26306B]">
+                        Co-Admin (Google Sign-In)
+                      </p>
+                      <p className="text-[#6B6478]">{email}</p>
+                    </div>
+                  ))}
                 </div>
 
                 <form
